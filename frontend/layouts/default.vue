@@ -33,7 +33,7 @@
         style="background-color: #D97706; color: #FFFFFF;"
       >
         <div class="flex items-center gap-2">
-          <span class="font-bold">⚠️ Support Impersonation Mode:</span>
+          <span class="font-semibold">Support Impersonation Mode:</span>
           <span>You are viewing Wello as <strong>{{ authStore.user?.name }}</strong> ({{ authStore.user?.email }}). All actions are strictly <strong>Read-Only</strong>.</span>
         </div>
         <button

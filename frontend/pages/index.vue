@@ -6,23 +6,22 @@
     <!-- Authenticated User: Personalized In-App Workspace Dashboard -->
     <NuxtLayout v-else name="default">
       <div class="dashboard-page animate-fade-in">
-    <!-- Greeting & Header -->
+    <!-- Header -->
     <div class="page-header flex items-center justify-between flex-wrap gap-4 mb-5">
       <div>
         <div class="flex items-center gap-2 mb-1">
-          <h1 class="page-title mb-0">Good {{ greeting }}, {{ firstName }}</h1>
+          <h1 class="page-title mb-0">{{ formattedDate }}</h1>
           <button
-            class="badge badge-purple text-xs font-semibold hover:opacity-80 transition-all cursor-pointer flex items-center gap-1"
+            class="badge badge-purple text-xs font-medium hover:opacity-80 transition-opacity cursor-pointer flex items-center gap-1"
             @click="showPersonaModal = true"
             title="Switch Earning Persona & Setup"
             id="btn-header-persona"
           >
-            <span>{{ currentPersonaIcon }}</span>
             <span>{{ currentPersonaTitle }}</span>
             <span class="text-2xs opacity-75">▾</span>
           </button>
         </div>
-        <p class="page-subtitle">{{ formattedDate }} · Personal work-value intelligence dashboard</p>
+        <p class="page-subtitle">Work-value overview · {{ firstName }}</p>
       </div>
 
       <!-- Header Pending Expected Income Banner (if any) -->
@@ -32,7 +31,7 @@
           @click="showExpectedIncomeModal = true"
           id="btn-header-expected-income"
         >
-          <span>✨</span>
+          <IconBell :size="15" />
           <span class="fw-600">{{ pendingExpectedCount }} Recurring Income Pending</span>
         </button>
       </div>
@@ -45,36 +44,32 @@
     <div class="quick-actions-toolbar" id="home-quick-actions">
       <!-- 2-Tap Quick Entry Flow -->
       <button class="quick-action-btn action-quick-entry" @click="showQuickEntryModal = true" id="action-quick-entry">
-        <span class="text-base">⚡</span>
-        <span class="fw-700">Quick Entry</span>
+        <IconPlus :size="16" class="action-icon" />
+        <span class="fw-600">Quick Entry</span>
       </button>
 
       <button class="quick-action-btn action-start" @click="showTimerModal = true" id="action-start-work">
-        <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polygon points="5 3 19 12 5 21 5 3"/>
-        </svg>
+        <IconClock :size="16" class="action-icon" />
         <span>Start Timer</span>
       </button>
 
       <button class="quick-action-btn" @click="showIncomeSourceModal = true" id="action-add-income-source">
-        <span class="text-base">💼</span>
+        <IconBriefcase :size="16" class="action-icon" />
         <span>Income Source</span>
       </button>
 
       <button class="quick-action-btn" @click="showNewProject = true" id="action-create-project">
-        <IconFolders class="action-icon text-brand" />
+        <IconFolders :size="16" class="action-icon" />
         <span>Create Project</span>
       </button>
 
       <button class="quick-action-btn" @click="showPaymentModal = true" id="action-add-income">
-        <svg class="action-icon text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-        </svg>
+        <IconReceipt :size="16" class="action-icon" />
         <span>Add Payment</span>
       </button>
 
       <button class="quick-action-btn" @click="showOverheadModal = true" id="action-add-overhead">
-        <span class="text-base">🚆</span>
+        <IconLayers :size="16" class="action-icon" />
         <span>Add Overhead</span>
       </button>
     </div>
@@ -86,8 +81,8 @@
           <span class="timer-running-indicator" :class="{ 'warning-pulse': isTimerForgotten, 'paused': store.isTimerPaused }"></span>
           <div>
             <div class="flex items-center gap-2">
-              <span class="fw-700 text-base text-brand">{{ store.timerDisplay() }}</span>
-              <span v-if="isTimerForgotten" class="badge badge-warning text-xs font-semibold">⚠️ Exceeds Max Hours</span>
+              <span class="fw-600 text-base text-brand">{{ store.timerDisplay() }}</span>
+              <span v-if="isTimerForgotten" class="badge badge-warning text-xs font-medium">Exceeds Max Hours</span>
               <span v-else-if="store.isTimerPaused" class="badge badge-secondary text-xs">Paused</span>
             </div>
             <div class="text-tertiary text-xs">Running: {{ store.activeTimer.title }} · {{ timerTargetName }}</div>
@@ -104,7 +99,7 @@
     <div class="metric-card-hero mb-6" id="home-hero-metric">
       <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
         <div class="flex items-center gap-2 flex-wrap">
-          <div class="metric-label uppercase tracking-wide fw-700">Work Value Return</div>
+          <div class="metric-label fw-600">Work Value Return</div>
           <span class="badge badge-purple text-2xs font-semibold">
             {{ isAllInMetric ? 'All-In Metric' : 'Client-Work Metric' }}
           </span>
@@ -245,16 +240,16 @@
         <div class="card-body">
           <div class="grid grid-cols-2 gap-3 mb-4">
             <div class="p-3 bg-off-white rounded-xl border-subtle-box">
-              <div class="text-xs text-tertiary uppercase fw-600">Nominal Contract Rate</div>
-              <div class="fw-800 text-lg text-primary mt-1">
+              <div class="text-xs text-tertiary fw-500">Nominal Contract Rate</div>
+              <div class="fw-600 text-lg text-primary mt-1 tabular-nums">
                 {{ store.fmtHourly(salariedAnalysis.nominalRate) }}
               </div>
               <div class="text-[11px] text-tertiary mt-0.5">Contract salary / base hours</div>
             </div>
 
             <div class="p-3 bg-purple-50 dark:bg-purple-950/40 rounded-xl border border-purple-200 dark:border-purple-800">
-              <div class="text-xs text-purple-700 dark:text-purple-300 uppercase fw-600">True Real Rate</div>
-              <div class="fw-800 text-lg text-purple-900 dark:text-purple-100 mt-1">
+              <div class="text-xs text-purple-700 dark:text-purple-300 fw-500">True Real Rate</div>
+              <div class="fw-600 text-lg text-purple-900 dark:text-purple-100 mt-1 tabular-nums">
                 {{ store.fmtHourly(salariedAnalysis.trueRate) }}
               </div>
               <div class="text-[11px] text-purple-700 dark:text-purple-300 mt-0.5">
@@ -265,7 +260,7 @@
 
           <div class="p-3 bg-surface border border-neutral/60 rounded-xl text-xs flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2">
-              <span>🚆 Commute: <strong>{{ store.minutesToHM(salariedAnalysis.commuteMinutes) }}</strong></span>
+              <span>Commute: <strong>{{ store.minutesToHM(salariedAnalysis.commuteMinutes) }}</strong></span>
               <span class="text-tertiary">|</span>
               <span>Cost: <strong>{{ store.fmtCurrency(salariedAnalysis.commuteExpenses) }}</strong></span>
             </div>
@@ -375,7 +370,7 @@
           </div>
           <div class="flex items-center gap-2">
             <button class="btn btn-secondary btn-sm" @click="showQuickEntryModal = true" id="btn-quick-entry-today">
-              ⚡ Quick Entry
+              <IconPlus :size="13" /> Quick Entry
             </button>
             <button class="btn btn-secondary btn-sm" @click="showNewSession = true" id="btn-add-session-today">
               <IconPlus :size="13" /> Log Session
@@ -389,7 +384,7 @@
             <div class="empty-title text-base">No work logged today</div>
             <div class="empty-desc text-xs">Use Quick Entry, Start Timer, or Log Session to record work.</div>
             <div class="flex items-center gap-2 mt-3">
-              <button class="btn btn-primary btn-sm" @click="showQuickEntryModal = true">⚡ 2-Tap Quick Entry</button>
+              <button class="btn btn-primary btn-sm" @click="showQuickEntryModal = true">Quick Entry</button>
               <button class="btn btn-secondary btn-sm" @click="showTimerModal = true">Start Timer</button>
             </div>
           </div>

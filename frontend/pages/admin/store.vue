@@ -62,99 +62,107 @@
     <div v-if="activeTab === 'catalog'" class="flex flex-col gap-6">
       <!-- Summary KPI Cards -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="admin-store-kpi-grid">
-        <div class="metric-card hover-lift">
+        <div class="metric-card">
           <div class="metric-header">
             <span class="metric-label">Total Catalog Addons</span>
-            <div class="metric-icon-box kpi-icon-1"><IconPackage :size="18" /></div>
+            <div class="metric-icon-box"><IconPackage :size="18" /></div>
           </div>
-          <div class="metric-value kpi-val-1">{{ addons.length }}</div>
+          <div class="metric-value tabular-nums">{{ addons.length }}</div>
           <div class="metric-secondary">Modular features</div>
         </div>
-        <div class="metric-card hover-lift">
+        <div class="metric-card">
           <div class="metric-header">
             <span class="metric-label">Active Products</span>
-            <div class="metric-icon-box kpi-icon-2"><IconPackage :size="18" /></div>
+            <div class="metric-icon-box"><IconPackage :size="18" /></div>
           </div>
-          <div class="metric-value kpi-val-2">{{ activeAddonsCount }}</div>
+          <div class="metric-value tabular-nums">{{ activeAddonsCount }}</div>
           <div class="metric-secondary">Published in catalog</div>
         </div>
-        <div class="metric-card hover-lift">
+        <div class="metric-card">
           <div class="metric-header">
             <span class="metric-label">Total User Activations</span>
-            <div class="metric-icon-box kpi-icon-3"><IconUser :size="18" /></div>
+            <div class="metric-icon-box"><IconUser :size="18" /></div>
           </div>
-          <div class="metric-value kpi-val-3">{{ totalActivationsCount }}</div>
+          <div class="metric-value tabular-nums">{{ totalActivationsCount }}</div>
           <div class="metric-secondary">Across all users</div>
         </div>
-        <div class="metric-card hover-lift">
+        <div class="metric-card">
           <div class="metric-header">
             <span class="metric-label">Incident Holds</span>
-            <div class="metric-icon-box kpi-icon-4"><IconShield :size="18" /></div>
+            <div class="metric-icon-box"><IconShield :size="18" /></div>
           </div>
-          <div class="metric-value text-rose-500">{{ killedCount }}</div>
+          <div class="metric-value tabular-nums" :class="killedCount > 0 ? 'text-danger' : ''">{{ killedCount }}</div>
           <div class="metric-secondary">Kill-switched addons</div>
         </div>
       </div>
 
       <!-- Addons List Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="admin-addons-grid">
+      <div class="addon-catalog-grid" id="admin-addons-grid">
         <div
           v-for="addon in addons"
           :key="addon.id"
-          class="card p-5 flex flex-col justify-between hover-lift relative border"
-          :class="addon.isKilled ? 'border-rose-500/50 bg-rose-500/[0.02]' : 'border-slate-200 dark:border-slate-800'"
+          class="addon-card"
+          :class="{ 'is-killed': addon.isKilled }"
           :id="`admin-addon-card-${addon.key || addon.slug}`"
         >
-          <div>
+          <div class="addon-card-body">
             <!-- Status & Kill Switch Bar -->
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="badge badge-success font-bold text-xs">FREE</span>
-              <div class="flex items-center gap-1.5">
-                <span v-if="addon.isKilled" class="badge badge-danger font-bold text-2xs">KILL-SWITCH ENGAGED</span>
-                <span v-else class="badge badge-emerald font-bold text-2xs uppercase">{{ addon.status }}</span>
-              </div>
+            <div class="addon-card-top">
+              <span class="addon-pill addon-pill-free">Free</span>
+              <span v-if="addon.isKilled" class="addon-pill addon-pill-danger">Kill-switch engaged</span>
+              <span v-else class="addon-pill addon-pill-status">{{ addon.status }}</span>
             </div>
 
             <!-- Title & Category -->
-            <div class="flex items-start gap-3 mb-2">
-              <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-primary shrink-0 border border-slate-200 dark:border-slate-700">
-                <IconPackage :size="20" />
+            <div class="addon-title-row">
+              <div class="addon-icon-box">
+                <IconPackage :size="18" />
               </div>
-              <div>
-                <h3 class="font-extrabold text-base text-primary">{{ addon.name }}</h3>
-                <span class="text-xs text-tertiary font-mono">{{ addon.key || addon.slug }} · v{{ addon.version }}</span>
+              <div class="addon-title-meta">
+                <h3 class="addon-title">{{ addon.name }}</h3>
+                <span class="addon-slug">{{ addon.key || addon.slug }} · v{{ addon.version }}</span>
               </div>
             </div>
 
-            <p class="text-xs text-secondary mb-3 leading-relaxed">
+            <p class="addon-desc">
               {{ addon.description }}
             </p>
 
-            <div class="text-2xs text-tertiary bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700/50 mb-4 space-y-1">
-              <div><span class="font-bold text-secondary">Category:</span> {{ addon.category }}</div>
-              <div><span class="font-bold text-secondary">Default Enabled:</span> {{ addon.defaultEnabled ? 'Yes' : 'No' }}</div>
-              <div><span class="font-bold text-secondary">Depends On:</span> {{ (addon.dependsOn && addon.dependsOn.length > 0) ? addon.dependsOn.join(', ') : 'None' }}</div>
-              <div><span class="font-bold text-secondary">Active Users:</span> {{ addon.stats?.activeUsers || 0 }}</div>
+            <div class="addon-meta-box">
+              <div class="addon-meta-row">
+                <span class="addon-meta-label">Category</span>
+                <span class="addon-meta-val">{{ addon.category }}</span>
+              </div>
+              <div class="addon-meta-row">
+                <span class="addon-meta-label">Default enabled</span>
+                <span class="addon-meta-val">{{ addon.defaultEnabled ? 'Yes' : 'No' }}</span>
+              </div>
+              <div class="addon-meta-row">
+                <span class="addon-meta-label">Depends on</span>
+                <span class="addon-meta-val">{{ (addon.dependsOn && addon.dependsOn.length > 0) ? addon.dependsOn.join(', ') : 'None' }}</span>
+              </div>
+              <div class="addon-meta-row">
+                <span class="addon-meta-label">Active users</span>
+                <span class="addon-meta-val tabular-nums">{{ addon.stats?.activeUsers || 0 }}</span>
+              </div>
             </div>
           </div>
 
           <!-- Card Actions -->
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
-            <div class="flex gap-2">
-              <button
-                class="btn btn-secondary btn-sm flex-1 text-xs font-semibold"
-                @click="openEditModal(addon)"
-              >
-                Edit Details
-              </button>
-              <button
-                class="btn btn-sm flex-1 text-xs font-semibold"
-                :class="addon.isKilled ? 'btn-success' : 'btn-danger'"
-                @click="toggleKillSwitch(addon)"
-              >
-                {{ addon.isKilled ? 'Release Kill-Switch' : 'Engage Kill-Switch' }}
-              </button>
-            </div>
+          <div class="addon-card-actions">
+            <button
+              class="btn btn-secondary btn-sm flex-1"
+              @click="openEditModal(addon)"
+            >
+              Edit Details
+            </button>
+            <button
+              class="btn btn-sm flex-1"
+              :class="addon.isKilled ? 'btn-success' : 'btn-danger'"
+              @click="toggleKillSwitch(addon)"
+            >
+              {{ addon.isKilled ? 'Release Kill-Switch' : 'Engage Kill-Switch' }}
+            </button>
           </div>
         </div>
       </div>
@@ -605,6 +613,165 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.addon-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 1100px) {
+  .addon-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .addon-catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.addon-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.addon-card.is-killed {
+  border-color: rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.02);
+}
+
+.addon-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.addon-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.addon-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.addon-pill-free {
+  background: #F4F4F6;
+  color: #4B5563;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+}
+
+.addon-pill-status {
+  background: #ECFDF5;
+  color: #065F46;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  text-transform: capitalize;
+}
+
+.addon-pill-danger {
+  background: #FEF2F2;
+  color: #991B1B;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.addon-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.addon-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #F4F4F6;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  color: #4B5563;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.addon-title-meta {
+  min-width: 0;
+}
+
+.addon-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.addon-slug {
+  display: block;
+  margin-top: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.addon-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.addon-meta-box {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: #FAFAFC;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.addon-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.addon-meta-label {
+  color: var(--text-tertiary);
+}
+
+.addon-meta-val {
+  color: var(--text-primary);
+  font-weight: 500;
+  text-align: right;
+}
+
+.addon-card-actions {
+  padding-top: 12px;
+  border-top: 1px solid rgba(17, 24, 39, 0.08);
+  display: flex;
+  gap: 8px;
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;

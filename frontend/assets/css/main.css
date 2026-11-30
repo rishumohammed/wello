@@ -11,7 +11,9 @@
   /* Brand Colors */
   --color-sunrise:   #FF9F1C;
   --color-pink:      #FF387D;
-  --color-purple:    #7A3FF6;
+  --color-purple:    #5B21B6;
+  --color-purple-hover: #4C1D95;
+  --color-purple-tint:  #F5F3FF;
   --color-blue:      #007BFF;
 
   /* Gradient presets */
@@ -323,11 +325,10 @@ ul, ol { list-style: none; }
   font-size: var(--font-sm);
   font-weight: 500;
   color: var(--text-secondary);
-  transition: all var(--transition-apple-ease);
+  transition: background-color 150ms ease, color 150ms ease;
   cursor: pointer;
   text-decoration: none;
   position: relative;
-  will-change: transform;
 }
 
 .nav-item:hover {
@@ -336,12 +337,11 @@ ul, ol { list-style: none; }
 }
 
 .nav-item:active {
-  transform: scale(0.97);
-  transition: transform var(--transition-apple-fast);
+  transform: scale(0.985);
 }
 
 .nav-item.active {
-  background: linear-gradient(135deg, rgba(255,159,28,0.1) 0%, rgba(122,63,246,0.1) 100%);
+  background: var(--color-purple-tint);
   color: var(--color-purple);
 }
 
@@ -357,9 +357,8 @@ ul, ol { list-style: none; }
   transform: translateY(-50%);
   height: 20px;
   width: 3px;
-  background: var(--grad-brand);
+  background: var(--color-purple);
   border-radius: 0 2px 2px 0;
-  transition: height var(--transition-apple-spring);
 }
 
 .nav-icon {
@@ -707,35 +706,13 @@ ul, ol { list-style: none; }
 /* Hero metric card — light */
 .metric-card-hero {
   background: var(--color-white);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
   position: relative;
   overflow: hidden;
-  border: var(--border-subtle);
-  box-shadow: var(--shadow-md);
-}
-
-/* Soft brand glow in top-right corner */
-.metric-card-hero::before {
-  content: '';
-  position: absolute;
-  top: -40px;
-  right: -40px;
-  width: 220px;
-  height: 220px;
-  background: radial-gradient(circle, rgba(255,159,28,0.10) 0%, rgba(255,56,125,0.06) 50%, transparent 70%);
-  pointer-events: none;
-}
-
-.metric-card-hero::after {
-  content: '';
-  position: absolute;
-  bottom: -40px;
-  left: -40px;
-  width: 180px;
-  height: 180px;
-  background: radial-gradient(circle, rgba(122,63,246,0.08) 0%, transparent 70%);
-  pointer-events: none;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-card-hero .metric-label {
@@ -953,18 +930,21 @@ ul, ol { list-style: none; }
 }
 
 .btn-primary {
-  background: var(--grad-brand);
-  color: white;
-  box-shadow: 0 2px 8px rgba(122,63,246,0.25);
+  background: linear-gradient(135deg, #F0820D 0%, #ED2B74 52%, #7232E8 100%);
+  color: #FFFFFF;
+  text-shadow: 0 1px 1px rgba(17, 24, 39, 0.16);
+  border-color: rgba(17, 24, 39, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 2px rgba(17, 24, 39, 0.12);
+  transition: filter 150ms ease, box-shadow 150ms ease, transform 120ms ease;
 }
 .btn-primary:hover {
-  opacity: 0.94;
-  box-shadow: 0 6px 20px rgba(122,63,246,0.35);
-  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 6px rgba(17, 24, 39, 0.16);
 }
 .btn-primary:active {
-  transform: scale(0.96) translateY(0) !important;
-  box-shadow: 0 2px 6px rgba(122,63,246,0.2);
+  filter: brightness(0.97);
+  transform: scale(0.985) !important;
+  box-shadow: inset 0 1px 2px rgba(17, 24, 39, 0.2);
 }
 
 .btn-secondary {
@@ -4530,15 +4510,15 @@ ul, ol { list-style: none; }
 
 .auth-title {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 500;
   color: var(--text-primary);
   text-align: center;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.02em;
   margin-bottom: 6px;
 }
 
 .auth-subtitle {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
   text-align: center;
   line-height: 1.5;
@@ -4551,28 +4531,27 @@ ul, ol { list-style: none; }
 }
 
 .form-field-label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .form-field-input {
   width: 100%;
-  padding: 11px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.9);
+  height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(17, 24, 39, 0.14);
+  background: #FFFFFF;
   color: var(--text-primary);
   font-size: 14px;
-  transition: all var(--transition-apple-ease);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .form-field-input:focus {
   outline: none;
   border-color: var(--color-purple);
-  box-shadow: 0 0 0 3px rgba(122, 63, 246, 0.15);
+  box-shadow: 0 0 0 3px rgba(91, 33, 182, 0.12);
   background: #FFFFFF;
 }
 
@@ -4581,21 +4560,33 @@ ul, ol { list-style: none; }
   align-items: center;
   justify-content: center;
   width: 100%;
-  background: var(--grad-brand);
+  height: 44px;
+  background: linear-gradient(135deg, #F0820D 0%, #ED2B74 52%, #7232E8 100%);
   color: #FFFFFF;
+  text-shadow: 0 1px 1px rgba(17, 24, 39, 0.16);
   font-size: 14px;
-  font-weight: 700;
-  padding: 12px 20px;
-  border-radius: var(--radius-lg);
-  border: none;
+  font-weight: 500;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(17, 24, 39, 0.12);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(122, 63, 246, 0.3);
-  transition: all var(--transition-apple-ease);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 2px rgba(17, 24, 39, 0.12);
+  transition: filter 150ms ease, box-shadow 150ms ease, transform 120ms ease, opacity 150ms ease;
 }
 
-.btn-primary-action:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(122, 63, 246, 0.45);
+.btn-primary-action:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 6px rgba(17, 24, 39, 0.16);
+}
+
+.btn-primary-action:active:not(:disabled) {
+  filter: brightness(0.97);
+  transform: scale(0.985);
+}
+
+.btn-primary-action:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .auth-bottom-switch {

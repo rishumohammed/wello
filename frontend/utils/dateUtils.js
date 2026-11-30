@@ -15,7 +15,8 @@ export { dayjs }
 export function getBrowserTimezone() {
   if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
     try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+      return tz === 'Asia/Calcutta' ? 'Asia/Kolkata' : tz
     } catch (e) {}
   }
   return 'UTC'

@@ -1,10 +1,5 @@
 <template>
   <div class="auth-layout animate-fade-in">
-    <!-- Ambient Floating Gradient Mesh Orbs -->
-    <div class="auth-ambient-orb orb-1"></div>
-    <div class="auth-ambient-orb orb-2"></div>
-    <div class="auth-ambient-orb orb-3"></div>
-
     <!-- Main Auth Container -->
     <main class="auth-main">
       <div class="auth-card-wrap">

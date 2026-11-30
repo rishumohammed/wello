@@ -736,39 +736,33 @@ export async function databaseRestoreDrill(): Promise<{ executed: number; skippe
   let executed = 0
   let skipped = 0
 
+  const primaryDb = process.env.DB_NAME || 'wello'
+  let drillDb: string | null = null
+
   try {
     if (await isJobAlreadyExecuted(jobKey)) {
       return { executed: 0, skipped: 1, errors: [] }
     }
 
     const timestamp = Date.now()
-    const drillDb = `wello_dr_drill_${timestamp}`
+    drillDb = `wello_dr_drill_${timestamp}`
 
     // Create scratch database
     await db.raw(`CREATE DATABASE IF NOT EXISTS \`${drillDb}\``)
 
     // Introspect source schema
-    const [tables] = await db.raw('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"')
+    const [tables] = await db.raw(`SHOW FULL TABLES FROM \`${primaryDb}\` WHERE Table_type = "BASE TABLE"`)
     const tableNames = (tables as any[]).map((row) => Object.values(row)[0])
 
-    // Duplicate schema and data into drillDb
+    // Duplicate schema and data into drillDb without switching active DB on the shared pool
     for (const tbl of tableNames) {
-      const [createRes] = await db.raw(`SHOW CREATE TABLE \`${tbl}\``)
-      const createSql = (createRes as any[])[0]['Create Table']
-      await db.raw(`USE \`${drillDb}\``)
-      await db.raw(`DROP TABLE IF EXISTS \`${tbl}\``)
-      await db.raw(createSql)
-
-      const rows = await db(tbl).select('*')
-      if (rows.length > 0) {
-        await db.raw(`USE \`${drillDb}\``)
-        await db(tbl).insert(rows)
-      }
+      await db.raw(`DROP TABLE IF EXISTS \`${drillDb}\`.\`${tbl}\``)
+      await db.raw(`CREATE TABLE \`${drillDb}\`.\`${tbl}\` LIKE \`${primaryDb}\`.\`${tbl}\``)
+      await db.raw(`INSERT INTO \`${drillDb}\`.\`${tbl}\` SELECT * FROM \`${primaryDb}\`.\`${tbl}\``)
     }
 
-    await db.raw(`USE \`${drillDb}\``)
-    const [auditRows] = await db.raw('SELECT count(*) as count FROM audit_logs')
-    const [userRows] = await db.raw('SELECT count(*) as count FROM users')
+    const [auditRows] = await db.raw(`SELECT count(*) as count FROM \`${drillDb}\`.audit_logs`)
+    const [userRows] = await db.raw(`SELECT count(*) as count FROM \`${drillDb}\`.users`)
 
     await logJobExecution(jobKey, 'monthly_restore_drill', null, 'success', {
       drillDb,
@@ -787,9 +781,13 @@ export async function databaseRestoreDrill(): Promise<{ executed: number; skippe
       module: 'disaster_recovery',
     }).catch(() => {})
   } finally {
-    const primaryDb = process.env.DB_NAME || 'wello'
-    await db.raw(`USE \`${primaryDb}\``).catch(() => {})
+    if (drillDb) {
+      await db.raw(`DROP DATABASE IF EXISTS \`${drillDb}\``).catch(() => {})
+    }
   }
+
+  return { executed, skipped, errors }
+}
 
 /**
  * Job 15: SaaS Trial Milestones & Subscription Lifecycle Checker

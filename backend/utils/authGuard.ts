@@ -168,6 +168,18 @@ export function shouldMaskFinancials(user?: AuthenticatedUser | null): boolean {
 }
 
 /**
+ * Throws 403 if the current session is an impersonation session.
+ */
+export function blockIfImpersonating(user?: AuthenticatedUser | null): void {
+  if (user?.isImpersonation) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Read-only impersonation mode: mutations are strictly prohibited.',
+    })
+  }
+}
+
+/**
  * Returns authenticated user if session token is valid, or null if unauthenticated.
  */
 export async function getOptionalUser(event: H3Event): Promise<AuthenticatedUser | null> {

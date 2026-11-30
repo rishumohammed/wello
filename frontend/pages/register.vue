@@ -21,8 +21,8 @@
       </div>
 
       <form @submit.prevent="handleRegisterNext" class="auth-form-wrap" id="form-register">
-        <div class="form-field-group mb-5">
-          <label class="form-field-label" for="reg-name">Your Full Name <span class="text-required">*</span></label>
+        <div class="form-field-group mb-4">
+          <label class="form-field-label" for="reg-name">Full name <span class="text-required">*</span></label>
           <input
             id="reg-name"
             v-model="name"
@@ -34,8 +34,8 @@
           />
         </div>
 
-        <div class="form-field-group mb-5">
-          <label class="form-field-label" for="reg-email">Work Email Address <span class="text-required">*</span></label>
+        <div class="form-field-group mb-4">
+          <label class="form-field-label" for="reg-email">Work email <span class="text-required">*</span></label>
           <input
             id="reg-email"
             v-model="email"
@@ -49,22 +49,22 @@
 
         <div class="reg-fields-grid mb-4">
           <div class="form-field-group">
-            <label class="form-field-label" for="reg-service">Profession / Service</label>
+            <label class="form-field-label" for="reg-service">Profession</label>
             <input
               id="reg-service"
               v-model="serviceCategory"
               type="text"
               class="form-field-input"
-              placeholder="e.g. UX Designer, Software Engineer"
+              placeholder="e.g. UX Designer"
               :disabled="isLoading"
             />
           </div>
 
           <div class="form-field-group">
-            <label class="form-field-label" for="reg-currency">Base Currency</label>
+            <label class="form-field-label" for="reg-currency">Base currency</label>
             <select id="reg-currency" v-model="baseCurrency" class="form-field-input" :disabled="isLoading">
               <option v-for="c in ISO_CURRENCIES" :key="c.code" :value="c.code">
-                {{ c.code }} – {{ c.name }} ({{ c.symbol }})
+                {{ c.code }} ({{ c.symbol }}) – {{ c.name }}
               </option>
             </select>
           </div>
@@ -72,7 +72,7 @@
 
         <div class="reg-fields-grid mb-6">
           <div class="form-field-group">
-            <label class="form-field-label" for="reg-target">Target Rate ({{ baseCurrency }}/hr)</label>
+            <label class="form-field-label" for="reg-target">Target rate ({{ baseCurrency }}/hr)</label>
             <input
               id="reg-target"
               v-model="targetHourly"
@@ -86,7 +86,7 @@
           </div>
 
           <div class="form-field-group">
-            <label class="form-field-label" for="reg-tz">Timezone (IANA)</label>
+            <label class="form-field-label" for="reg-tz">Timezone</label>
             <select id="reg-tz" v-model="timezone" class="form-field-input" :disabled="isLoading">
               <option v-for="tz in IANA_TIMEZONES" :key="tz.value" :value="tz.value">
                 {{ tz.label }}
@@ -102,7 +102,7 @@
           id="btn-register-submit"
         >
           <span v-if="isLoading" class="btn-loader mr-2"></span>
-          <span>{{ isLoading ? 'Sending verification code…' : 'Send Verification OTP' }}</span>
+          <span>{{ isLoading ? 'Sending verification code…' : 'Send verification code' }}</span>
         </button>
       </form>
 
@@ -218,7 +218,8 @@ const email = ref('')
 const serviceCategory = ref('Consulting & Services')
 const targetHourly = ref(100)
 const baseCurrency = ref('USD')
-const timezone = ref(getBrowserTimezone())
+const detectedTz = getBrowserTimezone()
+const timezone = ref(IANA_TIMEZONES.some(t => t.value === detectedTz) ? detectedTz : 'UTC')
 const otpDigits = ref(['', '', '', '', '', ''])
 const inputRefs = ref([])
 const isLoading = ref(false)
